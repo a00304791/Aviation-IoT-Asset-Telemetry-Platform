@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Aviation IoT Platform</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">A</div>
+                <div>
+                    <strong>AVIATION IoT</strong>
+                    <span>ASSET PLATFORM</span>
+                </div>
+            </div>
+
+            <div class="nav-heading">WORKSPACE</div>
+
+            <nav class="navigation">
+                <a asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                <a asp-controller="Devices" asp-action="Index">Device Assets</a>
+                <a asp-controller="Telemetry" asp-action="Index">Telemetry</a>
+                <a asp-controller="AlertRulesPage" asp-action="Index">Alert Rules</a>
+                <a asp-controller="Maintenance" asp-action="Index">Maintenance</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span class="status-dot"></span>
+                Platform Interface
+                <small>Phase 2</small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="topbar-label">ASSET MANAGEMENT SYSTEM</span>
+                    <h1>@ViewData["Title"]</h1>
+                </div>
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    System Interface
+                </div>
+            </header>
+
+            <section class="page-content">
+                @RenderBody()
+            </section>
+
+            <footer class="footer">
+                Aviation IoT Asset Telemetry Platform
+                <span>Industrial IoT Management</span>
+            </footer>
+        </main>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

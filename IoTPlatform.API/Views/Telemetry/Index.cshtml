@@ -1,0 +1,131 @@
+@model TelemetryPageViewModel
+
+@{
+    ViewData["Title"] = "Telemetry";
+}
+
+<div class="welcome-section">
+    <h2>Telemetry Monitoring</h2>
+    <p>Record and review sensor measurements from registered aviation devices.</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="success-message">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="dashboard-information">
+    <h3>Record New Measurement</h3>
+
+    @if (Model.Devices.Count == 0)
+    {
+        <p>You must register a device before recording telemetry.</p>
+        <a asp-controller="Devices" asp-action="Index">
+            Go to Device Assets
+        </a>
+    }
+    else
+    {
+        <form asp-controller="Telemetry" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All" class="validation-message"></div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="NewReading.DeviceAssetId">Device</label>
+                    <select asp-for="NewReading.DeviceAssetId"
+                            asp-items="Model.Devices">
+                        <option value="">Select a device</option>
+                    </select>
+                    <span asp-validation-for="NewReading.DeviceAssetId"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="NewReading.MetricType">Metric Type</label>
+                    <select asp-for="NewReading.MetricType">
+                        <option value="">Select a metric</option>
+                        <option value="Temperature">Temperature</option>
+                        <option value="Vibration">Vibration</option>
+                        <option value="OilPressure">Oil Pressure</option>
+                    </select>
+                    <span asp-validation-for="NewReading.MetricType"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="NewReading.Value">Measurement Value</label>
+                    <input asp-for="NewReading.Value"
+                           type="number"
+                           step="any" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="NewReading.Unit">Unit</label>
+                    <input asp-for="NewReading.Unit"
+                           placeholder="°C, mm/s, PSI" />
+                    <span asp-validation-for="NewReading.Unit"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Record Measurement
+            </button>
+        </form>
+    }
+</div>
+
+<div class="dashboard-information">
+    <h3>Telemetry Readings</h3>
+
+    <p>Total readings: <strong>@Model.Readings.Count</strong></p>
+
+    @if (Model.Readings.Count == 0)
+    {
+        <p>No telemetry readings have been recorded yet.</p>
+    }
+    else
+    {
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Device</th>
+                        <th>Metric</th>
+                        <th>Value</th>
+                        <th>Unit</th>
+                        <th>Recorded At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var reading in Model.Readings)
+                    {
+                        <tr>
+                            <td>@reading.DeviceName</td>
+                            <td>@reading.MetricType</td>
+                            <td>@reading.Value</td>
+                            <td>@reading.Unit</td>
+                            <td>@reading.RecordedAt.ToString("yyyy-MM-dd HH:mm:ss") UTC</td>
+                            <td>
+                                <form asp-controller="Telemetry"
+                                      asp-action="Delete"
+                                      method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@reading.Id" />
+                                    <button type="submit"
+                                            class="delete-button">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,125 @@
+@model List<DeviceAssetViewModel>
+
+@{
+    ViewData["Title"] = "Device Assets";
+
+    var newDevice = ViewData["NewDevice"] as DeviceAssetViewModel
+        ?? new DeviceAssetViewModel();
+}
+
+<div class="welcome-section">
+    <h2>Device Assets</h2>
+    <p>Register, monitor, and manage aviation equipment.</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="success-message">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="dashboard-information">
+    <h3>Register New Device</h3>
+
+    <form asp-controller="Devices" asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All" class="validation-message"></div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label asp-for="@newDevice.SerialNumber">Serial Number</label>
+                <input asp-for="@newDevice.SerialNumber"
+                       name="SerialNumber"
+                       placeholder="ABC-12345" />
+                <span asp-validation-for="@newDevice.SerialNumber"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="@newDevice.Name">Device Name</label>
+                <input asp-for="@newDevice.Name"
+                       name="Name"
+                       placeholder="Engine Temperature Sensor" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="@newDevice.ComponentType">Component Type</label>
+                <input asp-for="@newDevice.ComponentType"
+                       name="ComponentType"
+                       placeholder="Temperature Sensor" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="@newDevice.MinimumTemperature">Minimum Temperature (°C)</label>
+                <input asp-for="@newDevice.MinimumTemperature"
+                       name="MinimumTemperature"
+                       type="number"
+                       step="0.1" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="@newDevice.MaximumTemperature">Maximum Temperature (°C)</label>
+                <input asp-for="@newDevice.MaximumTemperature"
+                       name="MaximumTemperature"
+                       type="number"
+                       step="0.1" />
+            </div>
+        </div>
+
+        <button type="submit" class="primary-button">
+            Register Device
+        </button>
+    </form>
+</div>
+
+<div class="dashboard-information">
+    <h3>Registered Devices</h3>
+
+    @if (Model.Count == 0)
+    {
+        <p>No devices have been registered yet.</p>
+    }
+    else
+    {
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Serial Number</th>
+                        <th>Name</th>
+                        <th>Component Type</th>
+                        <th>Temperature Range</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var device in Model)
+                    {
+                        <tr>
+                            <td>@device.SerialNumber</td>
+                            <td>@device.Name</td>
+                            <td>@device.ComponentType</td>
+                            <td>
+                                @device.MinimumTemperature°C – @device.MaximumTemperature°C
+                            </td>
+                            <td>@device.Status</td>
+                            <td>
+                                <form asp-controller="Devices"
+                                      asp-action="Delete"
+                                      method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@device.Id" />
+                                    <button type="submit" class="delete-button">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

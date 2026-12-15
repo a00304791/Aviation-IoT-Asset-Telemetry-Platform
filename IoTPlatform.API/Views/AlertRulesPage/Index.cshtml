@@ -1,0 +1,213 @@
+@model AlertRulesPageViewModel
+
+@{
+    ViewData["Title"] = "Alert Rules";
+}
+
+<div class="welcome-section">
+    <h2>Alert Rules</h2>
+    <p>Configure and manage sensor thresholds for aviation equipment.</p>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="success-message">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="dashboard-information">
+    <h3>Create New Alert Rule</h3>
+
+    @if (Model.Devices.Count == 0)
+    {
+        <p>Register a device before creating an alert rule.</p>
+
+        <a asp-controller="Devices" asp-action="Index">
+            Go to Device Assets
+        </a>
+    }
+    else
+    {
+        <form asp-controller="AlertRulesPage"
+              asp-action="Create"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All"
+                 class="validation-message"></div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="NewAlertRule.DeviceAssetId">Device</label>
+
+                    <select asp-for="NewAlertRule.DeviceAssetId"
+                            asp-items="Model.Devices">
+                        <option value="">Select a device</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="NewAlertRule.Name">Alert Name</label>
+
+                    <input asp-for="NewAlertRule.Name"
+                           placeholder="Engine Temperature Warning" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="NewAlertRule.MetricType">Metric Type</label>
+
+                    <select asp-for="NewAlertRule.MetricType">
+                        <option value="">Select a metric</option>
+                        <option value="Temperature">Temperature</option>
+                        <option value="Vibration">Vibration</option>
+                        <option value="OilPressure">Oil Pressure</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="NewAlertRule.MinimumThreshold">
+                        Minimum Threshold
+                    </label>
+
+                    <input asp-for="NewAlertRule.MinimumThreshold"
+                           type="number"
+                           step="any" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="NewAlertRule.MaximumThreshold">
+                        Maximum Threshold
+                    </label>
+
+                    <input asp-for="NewAlertRule.MaximumThreshold"
+                           type="number"
+                           step="any" />
+                </div>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Create Alert Rule
+            </button>
+        </form>
+    }
+</div>
+
+<div class="dashboard-information">
+    <h3>Configured Alert Rules</h3>
+
+    <p>
+        Total rules:
+        <strong>@Model.AlertRules.Count</strong>
+    </p>
+
+    <p>
+        Enabled:
+        <strong>@Model.AlertRules.Count(rule => rule.IsEnabled)</strong>
+        |
+        Disabled:
+        <strong>@Model.AlertRules.Count(rule => !rule.IsEnabled)</strong>
+    </p>
+
+    @if (Model.AlertRules.Count == 0)
+    {
+        <p>No alert rules have been created yet.</p>
+    }
+    else
+    {
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Device</th>
+                        <th>Alert Name</th>
+                        <th>Metric</th>
+                        <th>Minimum</th>
+                        <th>Maximum</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var rule in Model.AlertRules)
+                    {
+                        <tr>
+                            <td>@rule.DeviceName</td>
+                            <td>@rule.Name</td>
+                            <td>@rule.MetricType</td>
+                            <td>@rule.MinimumThreshold</td>
+                            <td>@rule.MaximumThreshold</td>
+
+                            <td>
+                                @if (rule.IsEnabled)
+                                {
+                                    <span class="status-enabled">Enabled</span>
+                                }
+                                else
+                                {
+                                    <span class="status-disabled">Disabled</span>
+                                }
+                            </td>
+
+                            <td>
+                                <div class="action-buttons">
+                                    @if (rule.IsEnabled)
+                                    {
+                                        <form asp-controller="AlertRulesPage"
+                                              asp-action="Disable"
+                                              method="post">
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@rule.Id" />
+
+                                            <button type="submit"
+                                                    class="secondary-button">
+                                                Disable
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="AlertRulesPage"
+                                              asp-action="Enable"
+                                              method="post">
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@rule.Id" />
+
+                                            <button type="submit"
+                                                    class="primary-button">
+                                                Enable
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <form asp-controller="AlertRulesPage"
+                                          asp-action="Delete"
+                                          method="post">
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@rule.Id" />
+
+                                        <button type="submit"
+                                                class="delete-button">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

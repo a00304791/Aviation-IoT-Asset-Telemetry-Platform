@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Register API controllers.
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 
 // Register Swagger.
 builder.Services.AddEndpointsApiExplorer();
@@ -39,10 +39,12 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
-
+app.UseStaticFiles();
 app.UseAuthorization();
 
 app.MapControllers();
-
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Dashboard}/{action=Index}/{id?}");
 app.Run();
 public partial class Program { }

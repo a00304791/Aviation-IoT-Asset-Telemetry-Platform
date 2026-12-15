@@ -1,0 +1,60 @@
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="welcome-section">
+    <div>
+        <h2>Platform Overview</h2>
+        <p>Monitor your aviation assets and industrial telemetry.</p>
+    </div>
+    <span class="overview-label">LIVE DATABASE OVERVIEW</span>
+</div>
+
+<div class="dashboard-grid">
+    <div class="dashboard-card">
+        <span class="card-label">TOTAL DEVICES</span>
+        <strong>@Model.TotalDevices</strong>
+        <span class="card-description">Registered assets</span>
+    </div>
+
+    <div class="dashboard-card">
+        <span class="card-label">ACTIVE DEVICES</span>
+        <strong>@Model.ActiveDevices</strong>
+        <span class="card-description">Currently active</span>
+    </div>
+
+    <div class="dashboard-card">
+        <span class="card-label">UNDER MAINTENANCE</span>
+        <strong>@Model.DevicesUnderMaintenance</strong>
+        <span class="card-description">Assets being serviced</span>
+    </div>
+
+    <div class="dashboard-card">
+        <span class="card-label">TELEMETRY READINGS</span>
+        <strong>@Model.TotalTelemetryReadings</strong>
+        <span class="card-description">Recorded measurements</span>
+    </div>
+
+    <div class="dashboard-card">
+        <span class="card-label">ENABLED ALERT RULES</span>
+        <strong>@Model.EnabledAlertRules</strong>
+        <span class="card-description">Active monitoring rules</span>
+    </div>
+
+    <div class="dashboard-card">
+        <span class="card-label">MAINTENANCE RECORDS</span>
+        <strong>@Model.TotalMaintenanceRecords</strong>
+        <span class="card-description">Recorded maintenance activities</span>
+    </div>
+</div>
+
+<div class="dashboard-information">
+    <h3>Asset Management</h3>
+    <p>
+        Use the navigation panel to manage registered devices,
+        inspect telemetry readings, configure alert rules,
+        and review maintenance activities.
+    </p>
+</div>
