@@ -11,8 +11,12 @@ public class IoTPlatformDbContextFactory
         var optionsBuilder =
             new DbContextOptionsBuilder<IoTPlatformDbContext>();
 
-        optionsBuilder.UseSqlServer(
-            "Server=(localdb)\\MSSQLLocalDB;Database=AviationIoTPlatform;Trusted_Connection=True;TrustServerCertificate=True;");
+        var connectionString =
+            Environment.GetEnvironmentVariable(
+                "ConnectionStrings__DefaultConnection")
+            ?? "Server=(localdb)\\MSSQLLocalDB;Database=AviationIoTPlatform;Trusted_Connection=True;TrustServerCertificate=True;";
+
+        optionsBuilder.UseSqlServer(connectionString);
 
         return new IoTPlatformDbContext(optionsBuilder.Options);
     }
